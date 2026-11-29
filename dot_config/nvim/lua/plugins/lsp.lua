@@ -71,6 +71,10 @@ local lsp_config = {
       end,
     })
 
+    local vue_language_server_path = vim.fn.stdpath 'data'
+      .. '/mason/packages/vue-language-server'
+      .. '/node_modules/@vue/language-server'
+
     -- Enable the following language servers
     --  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
     --  See `:help lsp-config` for information about keys and how to configure
@@ -149,7 +153,30 @@ local lsp_config = {
         },
       },
       yamlls = {},
-      ts_ls = {},
+      vue_ls = {},
+      vtsls = {
+        settings = {
+          vtsls = {
+            tsserver = {
+              globalPlugins = {
+                {
+                  name = '@vue/typescript-plugin',
+                  location = vue_language_server_path,
+                  languages = { 'vue' },
+                  configNamespace = 'typescript',
+                },
+              },
+            },
+          },
+        },
+        filetypes = {
+          'typescript',
+          'javascript',
+          'javascriptreact',
+          'typescriptreact',
+          'vue',
+        },
+      },
       eslint = {},
       qmlls = {},
       slang_server = {
