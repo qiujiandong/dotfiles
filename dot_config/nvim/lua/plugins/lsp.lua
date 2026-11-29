@@ -174,6 +174,7 @@ local lsp_config = {
       'sphinx-lint',
       'yamlfmt',
       'copilot-language-server',
+      'verible',
     })
 
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
