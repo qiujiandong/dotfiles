@@ -152,6 +152,13 @@ local lsp_config = {
       ts_ls = {},
       eslint = {},
       qmlls = {},
+      slang_server = {
+        cmd = { 'slang-server' },
+        filetypes = {
+          'verilog',
+          'systemverilog',
+        },
+      },
     }
 
     -- Ensure the servers and tools above are installed
