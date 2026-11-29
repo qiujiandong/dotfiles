@@ -36,16 +36,23 @@ table.insert(plugins, {
     formatters_by_ft = {
       c = { 'clang-format' },
       lua = { 'stylua' },
-      yaml = { 'yamlfmt' },
       rust = { 'rustfmt' },
       -- Conform can also run multiple formatters sequentially
       python = { 'isort', 'black' },
-      json = { 'jq' },
-      -- You can use 'stop_after_first' to run the first available formatter from the list
-      javascript = { 'prettier', 'prettierd', stop_after_first = true },
       proto = { 'buf' },
+      -- verilog
       verilog = { 'verible' },
       systemverilog = { 'verible' },
+      -- front-end
+      vue = { 'prettier' },
+      css = { 'prettier' },
+      scss = { 'prettier' },
+      html = { 'prettier' },
+      javascript = { 'prettier' },
+      typescript = { 'prettier' },
+      markdown = { 'prettier' },
+      yaml = { 'prettier' },
+      json = { 'prettier' },
     },
   },
 })
