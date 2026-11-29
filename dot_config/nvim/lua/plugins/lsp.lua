@@ -96,8 +96,6 @@ local lsp_config = {
       -- Special Lua Config, as recommended by neovim help docs
       lua_ls = {
         on_init = function(client)
-          client.server_capabilities.documentFormattingProvider = false -- Disable formatting (formatting is done by stylua)
-
           if client.workspace_folders then
             local path = client.workspace_folders[1].name
             if
@@ -108,19 +106,20 @@ local lsp_config = {
             end
           end
 
-          client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua, {
+          local library = { vim.env.VIMRUNTIME, '${3rd}/luv/library' }
+          for _, plugin in ipairs(vim.pack.get(nil, { info = false })) do
+            local path = plugin.path .. '/lua'
+            if vim.fn.isdirectory(path) == 1 then library[#library + 1] = path end
+          end
+
+          client.config.settings.Lua = vim.tbl_deep_extend('force', client.config.settings.Lua --[[@as table]], {
             runtime = {
               version = 'LuaJIT',
               path = { 'lua/?.lua', 'lua/?/init.lua' },
             },
             workspace = {
               checkThirdParty = false,
-              -- NOTE: this is a lot slower and will cause issues when working on your own configuration.
-              --  See https://github.com/neovim/nvim-lspconfig/issues/3189
-              library = vim.tbl_extend('force', vim.api.nvim_get_runtime_file('', true), {
-                '${3rd}/luv/library',
-                '${3rd}/busted/library',
-              }),
+              library = library,
             },
           })
         end,
@@ -133,14 +132,7 @@ local lsp_config = {
       },
 
       -- buf config
-      buf_ls = {
-        -- Command and arguments to start the server.
-        cmd = { 'buf', 'lsp', 'serve' },
-        -- Filetypes to automatically attach to.
-        filetypes = { 'proto' },
-        -- Set the workspace for the LSP to the directory of the first matching file.
-        root_markers = { 'buf.yaml', '.git' },
-      },
+      buf_ls = {},
 
       -- json lsp
       jsonls = {
@@ -179,13 +171,7 @@ local lsp_config = {
       },
       eslint = {},
       qmlls = {},
-      slang_server = {
-        cmd = { 'slang-server' },
-        filetypes = {
-          'verilog',
-          'systemverilog',
-        },
-      },
+      slang_server = {},
     }
 
     -- Ensure the servers and tools above are installed
@@ -199,6 +185,7 @@ local lsp_config = {
     vim.list_extend(ensure_installed, {
       -- You can add other tools here that you want Mason to install
       -- format
+      -- 'stylua' -- used in lua
       'isort', -- python formatter
       'black', -- python formatter
       'clang-format', -- Used to format C/C++ code
