@@ -39,11 +39,11 @@ table.insert(plugins, {
   version = 'v1',
   event = 'VimEnter',
   build = 'cargo build --release',
-  ---@module 'blink.cmp'
-  ---@type blink.cmp.Config
   dependencies = {
     'brenoprata10/nvim-highlight-colors',
   },
+  ---@module 'blink.cmp'
+  ---@type blink.cmp.Config
   opts = {
     keymap = {
       -- See `:help blink-cmp-config-keymap` for defining your own keymap
