@@ -33,6 +33,9 @@ Host github.com
     Port 443
     User git
     ProxyCommand nc -X connect -x 127.0.0.1:7890 %h %p
+Host gitlab.com
+    HostName gitlab.com
+    ProxyCommand nc -X connect -x 127.0.0.1:7890 %h %p
 ```
 
 This example requires an HTTP CONNECT proxy on `127.0.0.1:7890` and an
