@@ -9,5 +9,5 @@ return {
     { '<S-j>', '<Plug>MoveBlockDown', mode = { 'v' }, silent = true },
     { '<S-k>', '<Plug>MoveBlockUp', mode = { 'v' }, silent = true },
   },
-  opts = {},
+  config = function() end,
 }
