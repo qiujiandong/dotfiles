@@ -148,6 +148,7 @@ local lsp_config = {
           },
         },
       },
+      yamlls = {},
       ts_ls = {},
       eslint = {},
       qmlls = {},
