@@ -1,20 +1,20 @@
 ---
 name: git-commit-staged
-description: Generate a Git commit message from the current staged changes and create the commit only when something is staged. Use when Codex should inspect `git diff --cached` plus recent commit history, write an 80-character-or-shorter one-line summary, add either a single concise body line or concise `- ` bullet details depending on how many change points exist, and run `git commit -S --signoff` without including unstaged changes.
+description: Generate a Conventional Commits 1.0.0 message from the current staged changes and create the commit only when something is staged. Use when Codex should inspect `git diff --cached` plus recent commit history, write an 80-character-or-shorter one-line summary, add either a single concise body line or concise `- ` bullet details depending on how many change points exist, and run `git commit -S --signoff` without including unstaged changes.
 ---
 
 # Git Commit Staged
 
 ## Overview
 
-Generate a commit message from staged changes only. Match the repository's recent commit style where it is useful, skip the commit when nothing is staged, and keep the final message concise and reviewable.
+Generate a Conventional Commits 1.0.0 message from staged changes only. Use recent history for compatible choices such as scopes and wording, skip the commit when nothing is staged, and keep the final message concise and reviewable.
 
 ## Workflow
 
 1. Verify that the current directory is inside a Git repository.
 2. Check whether anything is staged before spending effort on the message.
 3. Gather staged-change context and recent commit subjects.
-4. Draft a subject line and a concise body from staged changes only.
+4. Draft a Conventional Commits subject and a concise body from staged changes only; identify any breaking changes.
 5. Create the commit with `git commit -S --signoff -F` so the exact message is preserved and the commit carries both GPG signing and signoff.
 6. Report the created commit SHA and subject, or report that nothing was committed.
 
@@ -23,7 +23,7 @@ Generate a commit message from staged changes only. Match the repository's recen
 - Run `git diff --cached --quiet` first. If it exits `0`, stop and say that no staged changes exist, so no commit was created.
 - Never include unstaged or untracked changes in the description.
 - Treat recent history as style guidance, not as text to copy.
-- Keep the subject line to 80 characters or fewer.
+- Keep the entire subject line, including type, scope and breaking marker, to 80 characters or fewer.
 - Use a single plain body line when there is only one meaningful change point.
 - Use a flat list of concise `- ` bullets when there are multiple change points.
 - Omit the body entirely only if the staged change is trivial and even a single body line would add no signal.
@@ -56,24 +56,41 @@ git diff --cached
 
 ## Write The Message
 
+Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+Use `<type>[optional scope][optional !]: <description>` with a nonempty description.
+Prefer lowercase types; the scope is optional and names the affected subsystem.
+
+Choose the type from the staged change's purpose, not its file extension:
+
+- `feat`: a new user-facing capability. New teaching resources can be features when they are project deliverables.
+- `fix`: correct faulty behavior or incorrect instructional content.
+- `docs`: explanatory documentation changes without a new capability or behavior fix; retain an established repository alias such as `doc` when appropriate.
+- Use other fitting types such as `refactor`, `perf`, `test`, `build`, `ci`, `style`, or `chore`; these are conventions, not a mandatory exhaustive list.
+
+For mixed staged work, summarize the main purpose and retain significant details in the body. Do not hide a feature under `chore` or `docs`, or alter the staged set to split commits without authorization.
+
+Mark an incompatible public API or documented usage change with `!` before the colon, or an uppercase `BREAKING CHANGE: <explanation>` footer. With `!` alone, the subject must describe the incompatibility. Explain affected callers and required migration when known; do not invent a migration or omit the marker merely because the project is at `0.x`.
+
+Keep footers separate from body prose or bullets with a blank line. Preserve relevant issue references and the signoff trailer. Type selection informs release tools; do not change versions, tags, or release configuration as part of this skill unless requested.
+
 Use this structure:
 
 ```text
-subject line under 80 chars
+fix(parser): handle empty input
 
-single concise detail
+Return an empty result instead of raising an error.
 ```
 
 or:
 
 ```text
-subject line under 80 chars
+feat(export): add offline document downloads
 
-- first concise detail
-- second concise detail
+- Generate downloadable documents from registered resources
+- Add coverage for resource links
 ```
 
-Write the subject as a summary of the staged change set, not as a file list. Reuse useful patterns from recent history when they clearly fit, such as subsystem prefixes or imperative verbs, but do not force a pattern that the staged diff does not support.
+Write the subject as a summary of the staged change set, not as a file list. Reuse compatible scopes and wording from recent history, while retaining the Conventional Commits prefix.
 
 When there is only one meaningful change point, write one plain sentence fragment or short line as the body.
 
