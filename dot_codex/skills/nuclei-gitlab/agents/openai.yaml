@@ -1,0 +1,4 @@
+interface:
+  display_name: "Nuclei GitLab"
+  short_description: "Read and write Nuclei GitLab issues and merge requests"
+  default_prompt: "使用 $nuclei-gitlab 处理公司 GitLab 的 Issue 或 MR，写入前生成临时文件并等待我确认。"
