@@ -1,6 +1,9 @@
 {
 	"auths": {
-		"ghcr.io": {}
+		"ghcr.io": {},
+		"https://index.docker.io/v1/": {},
+		"https://index.docker.io/v1/access-token": {},
+		"https://index.docker.io/v1/refresh-token": {}
 	},
 	"credsStore": "secretservice"{{- if .proxy.enabled }},
 	"proxies": {
