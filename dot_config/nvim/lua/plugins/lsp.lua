@@ -193,8 +193,6 @@ local lsp_config = {
       'verible', -- used in verilog/systemverilog
       -- lint
       'markdownlint',
-      'rstcheck',
-      'sphinx-lint',
       -- lsp
       'copilot-language-server',
     })
