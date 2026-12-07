@@ -6,7 +6,15 @@ local lsp_config = {
   lazy = false,
   dependencies = {
     { 'mason-org/mason.nvim', priority = 100, opts = {} },
-    { 'mason-org/mason-lspconfig.nvim', priority = 50, opts = {} },
+    {
+      'mason-org/mason-lspconfig.nvim',
+      priority = 50,
+      opts = {
+        automatic_enable = {
+          exclude = { 'verible' },
+        },
+      },
+    },
     { 'WhoIsSethDaniel/mason-tool-installer.nvim', opts = {} },
     -- Useful status updates for LSP.
     { 'j-hui/fidget.nvim', opts = {} },
