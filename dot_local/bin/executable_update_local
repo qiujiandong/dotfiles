@@ -8,15 +8,15 @@ for arg in "$@"; do
     case "$arg" in
         --check) check=1 ;;
         -h|--help)
-            echo 'Usage: update_local [--check] [codex|nvim|neovim|codebase-memory-mcp|maple-font ...]'
+            echo 'Usage: update_local [--check] [codex|opencode|nvim|neovim|codebase-memory-mcp|maple-font ...]'
             echo 'Install/update all tools and Maple fonts by default; --check only compares versions.'
             exit 0 ;;
         neovim) tools+=(nvim) ;;
-        codex|nvim|codebase-memory-mcp|maple-font) tools+=("$arg") ;;
+        codex|opencode|nvim|codebase-memory-mcp|maple-font) tools+=("$arg") ;;
         *) echo "Unknown argument: $arg" >&2; exit 2 ;;
     esac
 done
-if (( ${#tools[@]} == 0 )); then tools=(codex nvim codebase-memory-mcp maple-font); fi
+if (( ${#tools[@]} == 0 )); then tools=(codex opencode nvim codebase-memory-mcp maple-font); fi
 
 fetch() {
     curl --fail --location --silent --show-error --retry 3 \
@@ -45,7 +45,7 @@ verify_archive() {
     [[ "${actual%% *}" == "$expected" ]] || { echo "SHA-256 verification failed: $name" >&2; return 1; }
 }
 
-neovim_checksum() {
+github_checksum() {
     local metadata=$1 asset=$2 line selected=0
     local name_pattern='"name":[[:space:]]*"([^"]+)"'
     local digest_pattern='"digest":[[:space:]]*"sha256:([0-9a-fA-F]{64})"'
@@ -188,6 +188,7 @@ update() (
     fi
     case "$tool" in
         codex) repo=openai/codex; entry=bin/codex ;;
+        opencode) repo=anomalyco/opencode; entry=opencode ;;
         nvim) repo=neovim/neovim; entry=bin/nvim ;;
         codebase-memory-mcp) repo=DeusData/codebase-memory-mcp; entry=codebase-memory-mcp ;;
     esac
@@ -266,29 +267,48 @@ update() (
             esac
             if [[ "$tool" == nvim ]]; then
                 asset="nvim-$os-$arch.tar.gz"
+            elif [[ "$tool" == opencode ]]; then
+                arch=${arch/x86_64/x64}
+                if [[ "$os" == linux ]]; then
+                    if [[ "$arch" == x64 ]] && ! grep -qwi avx2 /proc/cpuinfo; then arch+=-baseline; fi
+                    if [[ -f /etc/alpine-release || "$(ldd --version 2>&1 || true)" == *musl* ]]; then arch+=-musl; fi
+                    asset="opencode-linux-$arch.tar.gz"
+                else
+                    if [[ "$arch" == x64 && "$(sysctl -n hw.optional.avx2_0 2>/dev/null || true)" != 1 ]]; then arch+=-baseline; fi
+                    asset="opencode-darwin-$arch.zip"
+                fi
             else
                 asset="codex-package-$cpu-$triple.tar.gz"; checksums=codex-package_SHA256SUMS
             fi
             echo "  Downloading $asset"
-            fetch -o "$work/release.tar.gz" "$base/$asset"
-            if [[ "$tool" == nvim ]]; then
+            fetch -o "$work/archive" "$base/$asset"
+            if [[ "$tool" != codex ]]; then
                 fetch -o "$work/release.json" "https://api.github.com/repos/$repo/releases/tags/$tag"
-                neovim_checksum "$work/release.json" "$asset" > "$work/checksums"
+                github_checksum "$work/release.json" "$asset" > "$work/checksums"
             else
                 fetch -o "$work/checksums" "$base/$checksums"
             fi
-            verify_archive "$work/release.tar.gz" "$work/checksums" "$asset"
-            tar -tzf "$work/release.tar.gz" > "$work/members"
-            if LC_ALL=C grep -Eq '(^/|(^|/)\.\.(/|$))' "$work/members"; then
-                echo 'Archive contains paths outside the destination; refusing to extract' >&2; exit 1
-            fi
-            if [[ "$tool" == nvim ]]; then
-                tar -xzf "$work/release.tar.gz" -C "$work/new" --strip-components=1
+            verify_archive "$work/archive" "$work/checksums" "$asset"
+            if [[ "$tool" == opencode ]]; then
+                if [[ "$asset" == *.zip ]]; then
+                    unzip -p "$work/archive" opencode > "$work/new/$entry"
+                else
+                    tar -xOzf "$work/archive" opencode > "$work/new/$entry"
+                fi
+                chmod 755 "$work/new/$entry"
             else
-                tar -xzf "$work/release.tar.gz" -C "$work/new"
-                for part in bin codex-path codex-resources codex-package.json; do
-                    [[ -e "$work/new/$part" ]] || { echo "Codex package is missing $part" >&2; exit 1; }
-                done
+                tar -tzf "$work/archive" > "$work/members"
+                if LC_ALL=C grep -Eq '(^/|(^|/)\.\.(/|$))' "$work/members"; then
+                    echo 'Archive contains paths outside the destination; refusing to extract' >&2; exit 1
+                fi
+                if [[ "$tool" == nvim ]]; then
+                    tar -xzf "$work/archive" -C "$work/new" --strip-components=1
+                else
+                    tar -xzf "$work/archive" -C "$work/new"
+                    for part in bin codex-path codex-resources codex-package.json; do
+                        [[ -e "$work/new/$part" ]] || { echo "Codex package is missing $part" >&2; exit 1; }
+                    done
+                fi
             fi
         fi
         [[ "$(version "$work/new/$entry")" == "$latest" ]] || {
