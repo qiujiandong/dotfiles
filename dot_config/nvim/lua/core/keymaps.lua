@@ -5,6 +5,8 @@ vim.keymap.set('n', '<leader>nh', '<cmd>nohlsearch<CR>', { desc = '[N]o [H]ighli
 -- Save buffer
 vim.keymap.set('n', '<leader>x', '<cmd>w<CR>', { desc = 'Save buffer' })
 
+vim.keymap.set('n', '<leader>lr', '<cmd>lsp restart<CR>', { desc = '[L]SP [R]estart' })
+
 -- Quit all
 vim.keymap.set('n', '<leader>Q', function()
   vim.ui.input({ prompt = 'Quit all? [y/n](y): ' }, function(input)
