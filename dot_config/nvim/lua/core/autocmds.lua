@@ -4,6 +4,24 @@ vim.api.nvim_create_autocmd({ 'BufEnter', 'CursorHold', 'FocusGained' }, {
   command = "if mode() != 'c' | checktime | endif",
 })
 
+-- Show the information of elf file when opne it
+vim.api.nvim_create_autocmd('BufReadCmd', {
+  pattern = '*.elf',
+  callback = function(args)
+    local buf = args.buf
+    local file = args.match
+    local out = vim.fn.systemlist { 'readelf', '-a', vim.fn.fnameescape(file) }
+
+    vim.bo[buf].modifiable = true
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, out)
+    vim.bo[buf].modifiable = false
+    vim.bo[buf].readonly = true
+    vim.bo[buf].buftype = 'nofile'
+    vim.bo[buf].swapfile = false
+    vim.bo[buf].filetype = 'text'
+  end,
+})
+
 -- Highlight when yanking (copying) text
 --  Try it with `yap` in normal mode
 --  See `:help vim.hl.on_yank()`
